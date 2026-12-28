@@ -33,11 +33,21 @@ jobs:
           SEED_TODAY=$(printf "%d" $(echo -n "${TODAY}${SALT}" | sha256sum | awk '{print "0x" substr($1,1,8)}'))
           SEED_TOMORROW=$(printf "%d" $(echo -n "${TOMORROW}${SALT}" | sha256sum | awk '{print "0x" substr($1,1,8)}'))
 
+          # mazeNumber is the number of the maze on mazeNumberDate. Move both on to today,
+          # counting the days since the last update, so that a manual run doesn't skip a number.
+          # To renumber the mazes, edit mazeNumber in seeds.json, and it counts up from there.
+          MAZE_NUMBER=$(jq -er '.mazeNumber' seeds.json)
+          MAZE_NUMBER_DATE=$(jq -er '.mazeNumberDate' seeds.json)
+          DAYS_PASSED=$(( ($(date -u -d "${TODAY}" +%s) - $(date -u -d "${MAZE_NUMBER_DATE}" +%s)) / 86400 ))
+          MAZE_NUMBER=$((MAZE_NUMBER + DAYS_PASSED))
+
           cat > seeds.json << EOF
           {
             "${YESTERDAY}": ${SEED_YESTERDAY},
             "${TODAY}": ${SEED_TODAY},
-            "${TOMORROW}": ${SEED_TOMORROW}
+            "${TOMORROW}": ${SEED_TOMORROW},
+            "mazeNumber": ${MAZE_NUMBER},
+            "mazeNumberDate": "${TODAY}"
           }
           EOF
 

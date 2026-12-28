@@ -419,7 +419,7 @@
             if (seedValue === undefined) {
                 throw new Error(
                     `No seed available for ${localDate}. ` +
-                    `Available dates: ${Object.keys(seeds).join(', ')}`
+                    `Available dates: ${Object.keys(seeds).filter(key => /^\d/.test(key)).join(', ')}`
                 );
             }
 
